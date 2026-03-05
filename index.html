@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Car Veiculos - Contorno de Objeções</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* Cinza muito claro */
+        }
+
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: #a2c11c; /* Verde Abacate */
+        }
+
+        .copy-feedback {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #a2c11c; /* Verde Abacate */
+            color: #000000; /* Preto */
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(162, 193, 28, 0.4);
+            z-index: 100;
+            font-weight: 700;
+        }
+
+        .search-focus:focus {
+            box-shadow: 0 0 0 4px rgba(162, 193, 28, 0.2);
+            border-color: #000000;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="bg-black text-white py-12 px-6 shadow-xl mb-8 relative overflow-hidden border-b-4 border-[#a2c11c]">
+        <div class="absolute top-0 right-0 p-8 opacity-10">
+            <i class="fa-solid fa-car-side text-9xl"></i>
+        </div>
+        <div class="max-w-6xl mx-auto relative z-10 text-center md:text-left">
+            <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-2 uppercase">LIFE CAR VEICULOS</h1>
+            <p class="text-[#a2c11c] text-lg md:text-xl font-light uppercase tracking-widest">Contorno das Objeções</p>
+            <div class="mt-6 flex flex-wrap gap-4 justify-center md:justify-start">
+                <span class="bg-zinc-900 border border-zinc-700 px-3 py-1 rounded-full text-xs font-semibold">
+                    <i class="fa-solid fa-shield-halved mr-2 text-[#a2c11c]"></i>Scripts de Vendas
+                </span>
+                <span class="bg-zinc-900 border border-zinc-700 px-3 py-1 rounded-full text-xs font-semibold">
+                    <i class="fa-solid fa-bolt mr-2 text-[#a2c11c]"></i>Resposta Rápida
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-6">
+        
+        <!-- Barra de Pesquisa -->
+        <div class="mb-10">
+            <div class="relative max-w-2xl mx-auto">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="searchInput" 
+                    placeholder="Pesquise por uma objeção (ex: tempo, família, dúvida...)" 
+                    class="w-full pl-12 pr-4 py-4 rounded-2xl border border-slate-300 focus:outline-none search-focus transition-all text-slate-800 shadow-sm"
+                >
+            </div>
+        </div>
+
+        <!-- Grelha de Objeções -->
+        <div id="objectionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Os cartões serão inseridos via JS -->
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="emptyState" class="hidden text-center py-20">
+            <i class="fa-solid fa-search text-5xl text-slate-300 mb-4"></i>
+            <p class="text-slate-500 text-lg">Nenhuma objeção encontrada com esse termo.</p>
+        </div>
+    </main>
+
+    <!-- Notificação Toast -->
+    <div id="copyToast" class="copy-feedback">
+        <i class="fa-solid fa-check-circle mr-2"></i> Script copiado com sucesso!
+    </div>
+
+    <!-- Área temporária para cópia -->
+    <textarea id="tempCopyArea" style="position: absolute; left: -9999px;"></textarea>
+
+    <script>
+        const objectionsData = [
+            { id: 1, title: "Estou sem tempo.", response: "Sem problema! Qual o melhor dia e horário para si? Nós adaptamo-nos à sua agenda." },
+            { id: 2, title: "Vou pensar e aviso.", response: "Claro! Posso reservar o carro para si até amanhã sem compromisso. Assim garante a oportunidade enquanto decide." },
+            { id: 3, title: "Não sei se vou conseguir ir.", response: "Entendo! Se preferir, posso enviar-lhe um vídeo detalhado do carro antes. Que tal agendar só para dar uma vista de olhos sem compromisso?" },
+            { id: 4, title: "Preciso de falar com a família.", response: "Ótimo! Pode trazê-los na visita, assim todos conhecem o carro juntos. Qual o melhor dia para vocês?" },
+            { id: 5, title: "Estou só a pesquisar.", response: "Perfeito! Venha conhecer pessoalmente, assim compara com outros e tira todas as dúvidas sem compromisso." },
+            { id: 6, title: "O carro não é exatamente o que quero.", response: "Legal! Venha até à loja que mostro-lhe outras opções no perfil que procura. Posso agendar para lhe apresentar tudo?" },
+            { id: 7, title: "Não tenho a certeza se vou gostar do carro.", response: "Sem compromisso! Agende para conhecer, e se não gostar, mostro-lhe outras opções no perfil que procura." },
+            { id: 8, title: "A minha agenda é apertada.", response: "Nós adaptamo-nos! Qual o horário é melhor para si? Podemos agendar até fora do expediente se precisar." },
+            { id: 9, title: "Não quero perder tempo.", response: "Deixo tudo pronto para ver rapidinho. É só chegar, olhar para o carro e tirar dúvidas." },
+            { id: 10, title: "Ainda estou a pesquisar.", response: "Ótimo! Ver o carro ao vivo ajuda-o a decidir mais rápido. Posso reservar um horário exclusivo para si." },
+            { id: 11, title: "Tenho medo de pressão para fechar negócio.", response: "Fique tranquilo! Aqui só agenda para conhecer, sem pressão nenhuma. O nosso objetivo é ajudá-lo a escolher com calma." }
+        ];
+
+        const grid = document.getElementById('objectionsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const emptyState = document.getElementById('emptyState');
+        const copyToast = document.getElementById('copyToast');
+        const tempCopyArea = document.getElementById('tempCopyArea');
+
+        function renderCards(data) {
+            grid.innerHTML = '';
+            
+            if (data.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'glass-card p-6 rounded-2xl flex flex-col h-full shadow-sm';
+                card.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex items-start justify-between mb-4">
+                            <span class="text-xs font-bold text-black bg-[#f4f8e6] px-2 py-1 rounded uppercase tracking-wider border border-[#d9e4a3]">Objeção #${item.id}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-3 italic">"${item.title}"</h3>
+                        <div class="bg-slate-50 border-l-4 border-black p-4 rounded-r-lg">
+                            <p class="text-slate-700 leading-relaxed">
+                                <i class="fa-solid fa-reply mr-2 text-[#a2c11c]"></i>
+                                ${item.response}
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="copyResponse('${item.response.replace(/'/g, "\\'")}')" class="mt-6 w-full bg-black hover:bg-[#a2c11c] hover:text-black text-white font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 group">
+                        <i class="fa-regular fa-copy group-hover:scale-110 transition-transform"></i>
+                        Copiar Script
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function copyResponse(text) {
+            tempCopyArea.value = text;
+            tempCopyArea.select();
+            document.execCommand('copy');
+            
+            // Mostrar toast
+            copyToast.style.display = 'block';
+            setTimeout(() => {
+                copyToast.style.display = 'none';
+            }, 3000);
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = objectionsData.filter(item => 
+                item.title.toLowerCase().includes(term) || 
+                item.response.toLowerCase().includes(term)
+            );
+            renderCards(filtered);
+        });
+
+        // Renderização inicial
+        renderCards(objectionsData);
+    </script>
+</body>
+</html>
